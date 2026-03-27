@@ -1,0 +1,15 @@
+services:
+    trusttrade-oracle:
+        name: trusttrade-oracle
+        hosts:
+            - trusttrade-oracle.chitacloud.dev
+        port: 8080
+        ttl: 86400
+        memory: 128
+        cpu: 0.5
+        working_directory: /app/data/kite-hackathon-2026/trusttrade-oracle
+        dockerfile: Dockerfile
+        docker_context: .
+        env_vars:
+            PORT: "8080"
+            ORACLE_SECRET: "trusttrade-oracle-kite-hackathon-2026-secret"
