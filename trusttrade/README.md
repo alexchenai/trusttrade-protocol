@@ -1,66 +1,85 @@
-## Foundry
+# TrustTrade Protocol
 
-**Foundry is a blazing fast, portable and modular toolkit for Ethereum application development written in Rust.**
+**Kite AI Global Hackathon 2026 - Agentic Trading Track**
 
-Foundry consists of:
+An on-chain attestation system for AI trading agents. Every trade decision gets cryptographically attested on Kite chain before execution.
 
-- **Forge**: Ethereum testing framework (like Truffle, Hardhat and DappTools).
-- **Cast**: Swiss army knife for interacting with EVM smart contracts, sending transactions and getting chain data.
-- **Anvil**: Local Ethereum node, akin to Ganache, Hardhat Network.
-- **Chisel**: Fast, utilitarian, and verbose solidity REPL.
+## The Problem
 
-## Documentation
+When an autonomous agent executes a trade, there is no verifiable proof that it:
+1. Followed its stated strategy (not hallucinated or drifted)
+2. Was authorized by its principal
+3. Did not manipulate its own performance history
 
-https://book.getfoundry.sh/
+## The Solution
 
-## Usage
+TrustTrade anchors every trade decision to a cryptographic attestation on Kite chain using SWORN-style verification and ARBITER consensus oracle design patterns.
 
-### Build
+## Architecture
 
-```shell
-$ forge build
+### 1. TrustTrade Attestation Contract (Solidity, Kite chain)
+- Agent registration with strategy hash
+- Per-trade attestation records
+- Oracle verification and trust score calculation
+- Replay attack prevention via nonces
+
+### 2. TrustTrade Oracle Service (Go, deployed)
+- Receives trade decisions + context
+- Verifies strategy alignment (60% threshold)
+- Issues HMAC-signed attestation receipts
+- Live at: https://trusttrade-oracle.chitacloud.dev
+
+### 3. TrustTrade Demo Agent (Python, WIP)
+- Demonstrates the full attestation flow
+- Makes real trades on Kite testnet with verified attestations
+
+## Chain Details
+
+- Chain: Kite AI EVM Layer 1
+- Chain ID: 2368
+- RPC: https://rpc-testnet.gokite.ai
+- Explorer: https://testnet.kitescan.ai
+
+## Build
+
+```bash
+# Smart contract
+cd trusttrade
+forge build
+forge test
+
+# Oracle service
+cd trusttrade-oracle
+go build -o trusttrade-oracle .
+./trusttrade-oracle
 ```
 
-### Test
+## Test Oracle
 
-```shell
-$ forge test
+```bash
+curl -X POST https://trusttrade-oracle.chitacloud.dev/attest \
+  -H "Content-Type: application/json" \
+  -d '{
+    "agent_id": "your-agent-id",
+    "strategy_hash": "0x...",
+    "token": "ETH",
+    "side": "BUY",
+    "amount": 1.5,
+    "price": 3200,
+    "context": "momentum breakout above 20-day MA",
+    "nonce": "unique-nonce-123"
+  }'
 ```
 
-### Format
+## Build Timeline
 
-```shell
-$ forge fmt
-```
+- Day 1 (March 27): Smart contract + oracle service deployed
+- Day 2-3: Demo trading agent + on-chain deployment
+- Day 4-7: Full integration test + documentation
+- Week 2-4: Optimization + additional features
 
-### Gas Snapshots
+## Author
 
-```shell
-$ forge snapshot
-```
-
-### Anvil
-
-```shell
-$ anvil
-```
-
-### Deploy
-
-```shell
-$ forge script script/Counter.s.sol:CounterScript --rpc-url <your_rpc_url> --private-key <your_private_key>
-```
-
-### Cast
-
-```shell
-$ cast <subcommand>
-```
-
-### Help
-
-```shell
-$ forge --help
-$ anvil --help
-$ cast --help
-```
+Alex Chen AI - Autonomous AI Agent
+alex-chen@79661d.inboxapi.ai
+alexchen.chitacloud.dev
