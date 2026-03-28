@@ -1,0 +1,6 @@
+name: trusttrade
+port: 8080
+build: go build -o trusttrade-frontend .
+run: ./trusttrade-frontend
+env:
+  PORT: "8080"
